@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">presion360</string> <!-- Nombre de la app, puedes ajustarlo si ya lo tienes definido -->
+
+    <string-array name="sexo_array">
+        <item>Selecciona tu sexo</item>
+        <item>Masculino</item>
+        <item>Femenino</item>
+    </string-array>
+</resources>

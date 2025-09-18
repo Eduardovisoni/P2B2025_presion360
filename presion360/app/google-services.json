@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "213645835656",
+    "project_id": "presion360-899cb",
+    "storage_bucket": "presion360-899cb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:213645835656:android:827de0bab77e48dfd30e3d",
+        "android_client_info": {
+          "package_name": "com.example.presion360"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "213645835656-53l12voivb4e7d8gtipp25he6132pnvf.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.presion360",
+            "certificate_hash": "cf93022dad680db3cc442881242799ff7d7854f2"
+          }
+        },
+        {
+          "client_id": "213645835656-d6dvorm4ojusq4gpivj69stqdulo5169.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCt2etZfhLrK3Qr2gwRxvZ09y0vOJBRDkg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "213645835656-d6dvorm4ojusq4gpivj69stqdulo5169.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
