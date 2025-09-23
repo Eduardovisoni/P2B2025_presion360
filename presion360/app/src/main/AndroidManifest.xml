@@ -12,9 +12,11 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Presion360">
 
+        <!-- SplashActivity sigue siendo LAUNCHER -->
         <activity
             android:name=".SplashActivity"
             android:exported="true"
+            android:label="@string/app_name"
             android:theme="@style/Theme.Presion360">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -23,15 +25,65 @@
         </activity>
 
         <activity
+            android:name=".LoginActivity"
+            android:exported="false"
+            android:label="Iniciar Sesión"
+            android:theme="@style/Theme.Presion360" />
+
+        <activity
             android:name=".MainActivity"
-            android:exported="true">
-        </activity>
+            android:label="Registrar Cuenta"
+            android:exported="false" />
 
         <activity
             android:name=".RegisterActivity"
-            android:exported="false">
-            <!-- exported="false" es apropiado ya que solo se accederá a ella desde nuestra app -->
-        </activity>
+            android:label="Completar Perfil"
+            android:exported="false" />
+
+        <activity
+            android:name=".TermsActivity"
+            android:label="Términos y Condiciones"
+            android:exported="false" />
+
+        <activity
+            android:name=".BlankDashboardActivity"
+            android:label="@string/app_name"
+            android:exported="false" />
+
+        <!-- Nueva Actividad Principal con Bottom Navigation -->
+        <activity
+            android:name=".MainNavigationActivity"
+            android:label="@string/app_name"
+            android:exported="false"
+            android:theme="@style/Theme.Presion360" />
+
+        <!-- Actividades para los Exámenes -->
+        <activity
+            android:name=".PresionSanguineaActivity"
+            android:exported="false"
+            android:label="Presión Sanguínea"
+            android:parentActivityName=".MainNavigationActivity" />
+
+        <activity
+            android:name=".PresionArterialPulsatilActivity"
+            android:exported="false"
+            android:label="Presión Arterial Pulsátil"
+            android:parentActivityName=".MainNavigationActivity" />
+
+        <activity
+            android:name=".RitmoCardiacoActivity"
+            android:exported="false"
+            android:label="Ritmo Cardíaco"
+            android:parentActivityName=".MainNavigationActivity" />
+
+        <activity
+            android:name=".RitmoRespiratorioActivity"
+            android:exported="false"
+            android:label="Ritmo Respiratorio"
+            android:parentActivityName=".MainNavigationActivity" />
+
+        <!-- Actividad para el Perfil de Usuario ELIMINADA -->
+
     </application>
 
 </manifest>

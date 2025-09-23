@@ -1,6 +1,6 @@
 plugins {
     alias(libs.plugins.android.application)
-    id("com.google.gms.google-services") // Añadido
+    // QUITAR: id("com.google.gms.google-services")
 }
 
 android {
@@ -39,18 +39,16 @@ dependencies {
     implementation(libs.activity)
     implementation(libs.constraintlayout)
 
-    // Google Sign In
-    implementation("com.google.android.gms:play-services-auth:21.4.0")
+    // QUITAR: Google Sign In (era para Firebase Auth)
+    // implementation("com.google.android.gms:play-services-auth:21.4.0")
 
-    // Firebase Authentication
-    implementation(platform("com.google.firebase:firebase-bom:34.2.0"))
-    implementation("com.google.firebase:firebase-auth")
-    implementation("com.google.firebase:firebase-analytics")
+    // QUITAR: Firebase
+    // implementation(platform(libs.firebase.bom))
+    // implementation(libs.firebase.auth)
+    // implementation(libs.firebase.analytics)
+    // implementation(libs.firebase.firestore)
 
-    // Material Design
-    implementation("com.google.android.material:material:1.11.0")
-
-    // Sqlite
+    // Sqlite - ¡ESTA SE QUEDA! Es nuestra base de datos local.
     implementation("androidx.sqlite:sqlite:2.4.0")
 
     testImplementation(libs.junit)

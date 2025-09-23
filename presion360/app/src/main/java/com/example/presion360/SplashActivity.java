@@ -1,6 +1,8 @@
 package com.example.presion360;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.Context;
 import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Bundle;
@@ -18,31 +20,41 @@ public class SplashActivity extends AppCompatActivity {
         videoView = findViewById(R.id.splashVideo);
 
         try {
-            // Pre-carga el video antes de mostrarlo
             Uri videoUri = Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.splashvideo);
             videoView.setVideoURI(videoUri);
 
-            // Configuramos el video antes de reproducirlo
             videoView.setOnPreparedListener(mediaPlayer -> {
                 mediaPlayer.setVolume(0f, 0f);
-                // Aseguramos que el video inicie inmediatamente al estar listo
                 videoView.seekTo(0);
                 videoView.start();
             });
 
             videoView.setOnCompletionListener(mp -> {
-                startActivity(new Intent(SplashActivity.this, MainActivity.class));
-                finish();
+                navigateToNextActivity(); // Llamada al nuevo método
             });
 
-            // Forzamos la pre-carga del video
             videoView.requestFocus();
             videoView.setZOrderOnTop(true);
 
         } catch (Exception e) {
-            startActivity(new Intent(SplashActivity.this, MainActivity.class));
-            finish();
+            // En caso de error al cargar el video, también decidir a dónde navegar
+            navigateToNextActivity(); // Llamada al nuevo método
         }
+    }
+
+    private void navigateToNextActivity() {
+        // Usar AppPreferences.PREFS_NAME en lugar de LoginActivity.PREFS_NAME
+        SharedPreferences sharedPreferences = getSharedPreferences(AppPreferences.PREFS_NAME, Context.MODE_PRIVATE);
+        boolean isLoggedIn = sharedPreferences.getBoolean(LoginActivity.IS_LOGGED_IN_KEY, false); // IS_LOGGED_IN_KEY sigue siendo de LoginActivity por ahora
+
+        Intent intent;
+        if (isLoggedIn) {
+            intent = new Intent(SplashActivity.this, MainNavigationActivity.class);
+        } else {
+            intent = new Intent(SplashActivity.this, LoginActivity.class);
+        }
+        startActivity(intent);
+        finish(); // Finalizar SplashActivity para que no se pueda volver a ella
     }
 
     @Override

@@ -6,4 +6,26 @@
         <item>Masculino</item>
         <item>Femenino</item>
     </string-array>
+
+    <string name="exams_fragment_title">Seleccione un Examen</string>
+    <string name="exam_button_blood_pressure">Presión Sanguínea</string>
+    <string name="exam_button_pulse_pressure">Presión Arterial Pulsátil</string>
+    <string name="exam_button_heart_rate">Ritmo Cardíaco</string>
+    <string name="exam_button_respiratory_rate">Ritmo Respiratorio</string>
+
+    <!-- Strings para SettingsFragment -->
+    <string name="title_settings">Ajustes</string>
+    <string name="settings_button_send_feedback">Enviar Feedback</string>
+    <string name="settings_button_share_app">Compartir App</string>
+    <string name="settings_button_logout">Cerrar Sesión</string>
+    <string name="settings_feedback_email">eduvisoni@gmail.com</string>
+    <string name="settings_feedback_subject">Feedback Presión 360</string>
+    <string name="settings_share_app_text">¡Prueba Presión 360 para monitorear tu salud! [Enlace a la app cuando esté disponible]</string>
+    <string name="settings_logout_confirm_title">Confirmar Cierre de Sesión</string>
+    <string name="settings_logout_confirm_message">¿Estás seguro que deseas cerrar sesión?</string>
+    <string name="settings_logout_confirm_yes">Sí</string>
+    <string name="settings_logout_confirm_no">No</string>
+
+    <!-- Strings relacionadas con UserProfileActivity eliminadas -->
+
 </resources>
