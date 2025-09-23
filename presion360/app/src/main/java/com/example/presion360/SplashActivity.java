@@ -6,10 +6,12 @@ import android.content.Context;
 import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.Log;
 import android.widget.VideoView;
 import androidx.appcompat.app.AppCompatActivity;
 
 public class SplashActivity extends AppCompatActivity {
+    private static final String TAG = "SplashActivity";
     private VideoView videoView;
 
     @Override
@@ -30,31 +32,44 @@ public class SplashActivity extends AppCompatActivity {
             });
 
             videoView.setOnCompletionListener(mp -> {
-                navigateToNextActivity(); // Llamada al nuevo método
+                navigateToNextActivity();
             });
 
             videoView.requestFocus();
             videoView.setZOrderOnTop(true);
 
         } catch (Exception e) {
-            // En caso de error al cargar el video, también decidir a dónde navegar
-            navigateToNextActivity(); // Llamada al nuevo método
+            Log.e(TAG, "Error al cargar o reproducir el video de splash: " + e.getMessage(), e);
+            navigateToNextActivity(); // Proceder incluso si hay error de video
         }
     }
 
     private void navigateToNextActivity() {
-        // Usar AppPreferences.PREFS_NAME en lugar de LoginActivity.PREFS_NAME
-        SharedPreferences sharedPreferences = getSharedPreferences(AppPreferences.PREFS_NAME, Context.MODE_PRIVATE);
-        boolean isLoggedIn = sharedPreferences.getBoolean(LoginActivity.IS_LOGGED_IN_KEY, false); // IS_LOGGED_IN_KEY sigue siendo de LoginActivity por ahora
+        SharedPreferences sharedPreferences = getSharedPreferences(RegisterActivity.SESSION_PREFS_NAME, Context.MODE_PRIVATE);
+        boolean isLoggedIn = sharedPreferences.getBoolean(RegisterActivity.KEY_IS_LOGGED_IN, false);
+        boolean shouldRememberMe = sharedPreferences.getBoolean(RegisterActivity.KEY_SHOULD_REMEMBER_ME, false);
+        String userEmail = sharedPreferences.getString(RegisterActivity.KEY_USER_EMAIL, null); // Leer el email guardado
+
+        Log.d(TAG, "Verificando estado de sesión: isLoggedIn=" + isLoggedIn + ", shouldRememberMe=" + shouldRememberMe + ", userEmail=" + userEmail);
 
         Intent intent;
-        if (isLoggedIn) {
+        if (isLoggedIn && shouldRememberMe && userEmail != null) {
+            Log.d(TAG, "Usuario recordado y logueado. Email: " + userEmail + ". Navegando a MainNavigationActivity.");
+            // Asegurarse de que SessionManager tenga el email actual
+            SessionManager.getInstance(getApplicationContext()).saveCurrentUserEmail(userEmail);
             intent = new Intent(SplashActivity.this, MainNavigationActivity.class);
         } else {
+            Log.d(TAG, "Usuario no logueado o no eligió ser recordado. Navegando a LoginActivity.");
+            // Si no se va a loguear automáticamente, es buena práctica limpiar la sesión por si acaso
+            // (aunque si isLoggedIn es false, SessionManager no debería tener un email incorrecto).
+            // SessionManager.getInstance(getApplicationContext()).clearSession(); // Considerar esto en el logout
             intent = new Intent(SplashActivity.this, LoginActivity.class);
         }
+        
+        // Añadir flags para limpiar la pila de actividades anteriores, asegurando que no se pueda volver al Splash
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);
-        finish(); // Finalizar SplashActivity para que no se pueda volver a ella
+        finish(); // Finalizar SplashActivity
     }
 
     @Override

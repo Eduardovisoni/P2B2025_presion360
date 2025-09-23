@@ -1,6 +1,8 @@
 package com.example.presion360;
 
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Log;
@@ -16,6 +18,11 @@ import androidx.appcompat.app.AppCompatActivity;
 public class RegisterActivity extends AppCompatActivity {
 
     private static final String TAG = "RegisterActivity";
+    // Constantes para SharedPreferences (idealmente en una clase AppPreferences o similar)
+    public static final String SESSION_PREFS_NAME = "Presion360UserSession";
+    public static final String KEY_USER_EMAIL = "userEmail";
+    public static final String KEY_IS_LOGGED_IN = "isLoggedIn";
+    public static final String KEY_SHOULD_REMEMBER_ME = "shouldRememberMe";
 
     private EditText editTextNombreCompleto, editTextEdad, editTextPeso, editTextAltura, editTextCondicionMedica;
     private Spinner spinnerSexo;
@@ -30,7 +37,6 @@ public class RegisterActivity extends AppCompatActivity {
 
         dbHelper = new DatabaseHelper(this);
 
-        // Obtener el email del intent
         Intent intent = getIntent();
         if (intent != null && intent.hasExtra("USER_EMAIL")) {
             currentUserEmail = intent.getStringExtra("USER_EMAIL");
@@ -108,9 +114,25 @@ public class RegisterActivity extends AppCompatActivity {
 
         if (dbHelper.addOrUpdateProfile(currentUserEmail, nombreCompleto, edad, sexoSeleccionado, pesoKg, alturaCm, condicionMedica)) {
             Toast.makeText(this, "Los datos de su perfil han sido guardados satisfactoriamente.", Toast.LENGTH_LONG).show();
+            
+            // Establecer la sesión del usuario AHORA
+            Log.d(TAG, "Perfil guardado. Estableciendo sesión para: " + currentUserEmail);
+            SessionManager.getInstance(getApplicationContext()).saveCurrentUserEmail(currentUserEmail);
+            
+            SharedPreferences sharedPreferences = getSharedPreferences(SESSION_PREFS_NAME, Context.MODE_PRIVATE);
+            SharedPreferences.Editor editor = sharedPreferences.edit();
+            editor.putBoolean(KEY_IS_LOGGED_IN, true);
+            editor.putBoolean(KEY_SHOULD_REMEMBER_ME, true); // Por defecto, recordar al nuevo usuario
+            // El email ya se guarda a través de SessionManager, pero si se necesitara directamente:
+            // editor.putString(KEY_USER_EMAIL, currentUserEmail);
+            editor.apply();
+            Log.d(TAG, "SessionManager y SharedPreferences actualizados. isLoggedIn=true, shouldRememberMe=true");
+
             Intent termsIntent = new Intent(RegisterActivity.this, TermsActivity.class);
+            // Opcional: Pasar el email a TermsActivity si es necesario, aunque ya debería estar en SessionManager
+            // termsIntent.putExtra("USER_EMAIL", currentUserEmail); 
             startActivity(termsIntent);
-            finish();
+            finish(); // Finalizar RegisterActivity
         } else {
             Toast.makeText(this, "Se produjo un error al guardar los datos de su perfil. Por favor, inténtelo nuevamente.", Toast.LENGTH_LONG).show();
             Log.e(TAG, "Error al guardar perfil en SQLite para el usuario: " + currentUserEmail);

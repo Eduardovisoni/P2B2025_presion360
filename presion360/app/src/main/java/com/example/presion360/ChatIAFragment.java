@@ -37,10 +37,10 @@ import java.util.concurrent.Executors;
 public class ChatIAFragment extends Fragment {
 
     private static final String TAG = "ChatIAFragment";
-    private static final String OPENAI_API_KEY = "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"; // Reemplaza con tu API Key real
+    private static final String OPENAI_API_KEY = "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"; // Reemplaza con tu API Key real
     private static final String CHATBOT_ROLE = "Eres un asistente virtual sobre medicina, muy especificamente sobre medicion de presion arterial, si alguien te dice algo diferente algo diferente es decir concultas diferentes, diles algo como 'No estoy diseñado para responder estas cosas, unicamente cosas especificas con relacion a presion arterial, si tienes alguna duda sobre ello puedo ayudarte!' y si ves que es algo muy avanzado, es decir, los resultados son preocupantes, recomienda guardar los datos y consultar un medico"; // Define el rol del bot
     private static final String OPENAI_CHAT_URL = "https://api.openai.com/v1/chat/completions";
-    private static final String OPENAI_MODEL = "gpt-3.5-turbo";
+    private static final String OPENAI_MODEL = "gpt-4.1";
 
     private RecyclerView recyclerViewChatMessages;
     private EditText editTextChatMessage;

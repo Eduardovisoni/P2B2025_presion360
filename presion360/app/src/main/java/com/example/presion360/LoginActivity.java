@@ -8,6 +8,7 @@ import android.text.TextUtils;
 import android.util.Patterns;
 import android.view.View;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -20,12 +21,14 @@ import com.google.android.material.textfield.TextInputLayout;
 public class LoginActivity extends AppCompatActivity {
 
     private static final String TAG = "LoginActivity";
-    public static final String IS_LOGGED_IN_KEY = "IsUserLoggedIn";
+    // Ya no se usa IS_LOGGED_IN_KEY directamente aquí, se usarán las de RegisterActivity
+    // public static final String IS_LOGGED_IN_KEY = "IsUserLoggedIn"; 
 
     private EditText editTextEmailLogin, editTextPasswordLogin;
     private TextInputLayout textFieldEmailLogin, textFieldPasswordLogin;
     private Button buttonLogin;
     private TextView textViewGoToRegister;
+    private CheckBox checkBoxRememberMe; // Añadido para "Recordarme"
     private DatabaseHelper dbHelper;
 
     @Override
@@ -40,6 +43,7 @@ public class LoginActivity extends AppCompatActivity {
         editTextPasswordLogin = findViewById(R.id.editTextPasswordLogin);
         buttonLogin = findViewById(R.id.buttonLogin);
         textViewGoToRegister = findViewById(R.id.textViewGoToRegister);
+        checkBoxRememberMe = findViewById(R.id.checkBoxRememberMe); // Referencia al CheckBox
 
         buttonLogin.setOnClickListener(v -> intentarAcceso());
         textViewGoToRegister.setOnClickListener(v -> {
@@ -69,39 +73,24 @@ public class LoginActivity extends AppCompatActivity {
         if (dbHelper.checkUserCredentials(email, password)) {
             Log.d(TAG, "Credenciales válidas para: " + email);
 
-            SharedPreferences loginStatusPrefs = getSharedPreferences("UserLoginStatus", Context.MODE_PRIVATE);
-            SharedPreferences.Editor editor = loginStatusPrefs.edit();
-            editor.putBoolean(IS_LOGGED_IN_KEY, true);
-            editor.apply(); 
-            Log.d(TAG, "IS_LOGGED_IN_KEY guardado como true.");
-
+            // Guardar el email en SessionManager (como ya se hacía)
             SessionManager.getInstance(getApplicationContext()).saveCurrentUserEmail(email);
             Log.d(TAG, "Email guardado usando SessionManager: " + email);
 
-            String savedEmailCheck1 = SessionManager.getInstance(getApplicationContext()).getCurrentUserEmail();
-            Log.d(TAG, "VERIFICACIÓN 1: Email leído desde SessionManager (misma instancia posible): '" + savedEmailCheck1 + "'");
-
-            // --- INICIO DE PRUEBA DE DIAGNÓSTICO ADICIONAL (AHORA COMENTADO) ---
-            Log.d(TAG, "--- Iniciando prueba de diagnóstico de SharedPreferences y SessionManager (BLOQUE COMENTADO)---");
-            SharedPreferences directPrefsTest = getApplicationContext().getSharedPreferences("Presion360UserSession", Context.MODE_PRIVATE);
-            String directEmailReadTest = directPrefsTest.getString("userEmail", "FALLBACK_DIRECT_READ_LOGIN");
-            // Log.d(TAG, "DIAGNÓSTICO: Email leído DIRECTAMENTE de SharedPreferences ANTES de resetear SessionManager.instance: '" + directEmailReadTest + "'");
-
-            // Forzar la recreación de la instancia de SessionManager
-            // ESTO ES SOLO PARA PROPÓSITOS DE DIAGNÓSTICO, NO HACER EN PRODUCCIÓN HABITUALMENTE
-            // com.example.presion360.SessionManager.instance = null; // LÍNEA PROBLEMÁTICA COMENTADA
-            // Log.d(TAG, "DIAGNÓSTICO: SessionManager.instance reseteado a null (LÍNEA COMENTADA).");
-
-            // SessionManager newSessionManagerInstance = SessionManager.getInstance(getApplicationContext());
-            // String savedEmailCheck2 = newSessionManagerInstance.getCurrentUserEmail();
-            // Log.d(TAG, "VERIFICACIÓN 2 (DIAGNÓSTICO): Email leído desde NUEVA instancia de SessionManager (BLOQUE COMENTADO): '" + savedEmailCheck2 + "'");
+            // Usar SharedPreferences consistentes con RegisterActivity
+            SharedPreferences sharedPreferences = getSharedPreferences(RegisterActivity.SESSION_PREFS_NAME, Context.MODE_PRIVATE);
+            SharedPreferences.Editor editor = sharedPreferences.edit();
+            editor.putBoolean(RegisterActivity.KEY_IS_LOGGED_IN, true);
             
-            // if (!email.equals(savedEmailCheck1) || !email.equals(savedEmailCheck2) || !email.equals(directEmailReadTest)) {
-            //    Log.e(TAG, "¡¡¡ALERTA DE DIAGNÓSTICO!!! El email no se está leyendo consistentemente DENTRO de LoginActivity después de guardarlo.");
-            //    Log.e(TAG, String.format("Original: %s, Check1 (SM): %s, CheckDirect: %s, Check2 (New SM): %s", email, savedEmailCheck1, directEmailReadTest, savedEmailCheck2));
-            // }
-            // Log.d(TAG, "--- Fin de prueba de diagnóstico --- Intentando navegar a MainNavigationActivity...");
-            // --- FIN DE PRUEBA DE DIAGNÓSTICO ADICIONAL ---
+            if (checkBoxRememberMe.isChecked()) {
+                editor.putBoolean(RegisterActivity.KEY_SHOULD_REMEMBER_ME, true);
+                Log.d(TAG, RegisterActivity.KEY_SHOULD_REMEMBER_ME + " guardado como true.");
+            } else {
+                editor.putBoolean(RegisterActivity.KEY_SHOULD_REMEMBER_ME, false);
+                Log.d(TAG, RegisterActivity.KEY_SHOULD_REMEMBER_ME + " guardado como false.");
+            }
+            editor.apply(); 
+            Log.d(TAG, RegisterActivity.KEY_IS_LOGGED_IN + " guardado como true en " + RegisterActivity.SESSION_PREFS_NAME);
 
             Toast.makeText(this, "Acceso concedido. ¡Bienvenido/a!", Toast.LENGTH_LONG).show();
             Intent intent = new Intent(LoginActivity.this, MainNavigationActivity.class);

@@ -42,22 +42,11 @@ public class SettingsFragment extends Fragment {
 
         Button buttonSendFeedback = view.findViewById(R.id.buttonSendFeedback);
         Button buttonShareApp = view.findViewById(R.id.buttonShareApp);
-        // Button buttonAiChat = view.findViewById(R.id.buttonAiChat); // ELIMINADO: Este botón ya no existe en el layout
         Button buttonLogout = view.findViewById(R.id.buttonLogout);
 
         buttonSendFeedback.setOnClickListener(v -> sendFeedbackEmail());
         buttonShareApp.setOnClickListener(v -> shareApp());
         buttonLogout.setOnClickListener(v -> showLogoutConfirmationDialog());
-
-        // Listener para el botón de Chat IA ELIMINADO
-        /*
-        buttonAiChat.setOnClickListener(v -> {
-            if (getActivity() != null) {
-                Intent intent = new Intent(getActivity(), ChatActivity.class); // ChatActivity ya no se usa
-                startActivity(intent);
-            }
-        });
-        */
     }
 
     private void sendFeedbackEmail() {
@@ -90,23 +79,29 @@ public class SettingsFragment extends Fragment {
     }
 
     private void showLogoutConfirmationDialog() {
-        if (getContext() == null) return;
+        if (getContext() == null) {
+            Log.e(TAG, "Contexto nulo al intentar mostrar diálogo de logout.");
+            return;
+        }
 
         new AlertDialog.Builder(getContext())
                 .setTitle(R.string.settings_logout_confirm_title)
                 .setMessage(R.string.settings_logout_confirm_message)
                 .setPositiveButton(R.string.settings_logout_confirm_yes, (dialog, which) -> {
+                    Log.d(TAG, "Cierre de sesión confirmado por el usuario.");
                     // Limpiar la sesión del usuario usando SessionManager
                     SessionManager.getInstance(requireContext()).clearSession();
-                    Log.d(TAG, "Sesión de usuario limpiada.");
+                    Log.d(TAG, "SessionManager: Sesión de usuario limpiada.");
 
-                    // Limpiar también el flag IS_LOGGED_IN_KEY si lo estás usando consistentemente
-                    // Esto depende de cómo SplashActivity u otras partes verifiquen el estado de login.
-                    // SharedPreferences loginStatusPrefs = requireContext().getSharedPreferences("UserLoginStatus", Context.MODE_PRIVATE);
-                    // SharedPreferences.Editor editor = loginStatusPrefs.edit();
-                    // editor.putBoolean(LoginActivity.IS_LOGGED_IN_KEY, false);
-                    // editor.apply();
-                    // Log.d(TAG, "IS_LOGGED_IN_KEY marcado como false.");
+                    // Limpiar SharedPreferences consistentes
+                    SharedPreferences sharedPreferences = requireContext().getSharedPreferences(RegisterActivity.SESSION_PREFS_NAME, Context.MODE_PRIVATE);
+                    SharedPreferences.Editor editor = sharedPreferences.edit();
+                    editor.putBoolean(RegisterActivity.KEY_IS_LOGGED_IN, false);
+                    editor.putBoolean(RegisterActivity.KEY_SHOULD_REMEMBER_ME, false); // También resetear "recordarme"
+                    // Opcionalmente, también limpiar el email guardado, aunque SessionManager debería ser la fuente primaria
+                    // editor.remove(RegisterActivity.KEY_USER_EMAIL);
+                    editor.apply();
+                    Log.d(TAG, "SharedPreferences: " + RegisterActivity.KEY_IS_LOGGED_IN + "=false, " + RegisterActivity.KEY_SHOULD_REMEMBER_ME + "=false");
 
                     // Navegar a LoginActivity y limpiar el stack de actividades
                     Intent intent = new Intent(getActivity(), LoginActivity.class);
@@ -116,7 +111,10 @@ public class SettingsFragment extends Fragment {
                         getActivity().finishAffinity(); // Cierra esta actividad y todas las afines en la tarea actual
                     }
                 })
-                .setNegativeButton(R.string.settings_logout_confirm_no, (dialog, which) -> dialog.dismiss())
+                .setNegativeButton(R.string.settings_logout_confirm_no, (dialog, which) -> {
+                    Log.d(TAG, "Cierre de sesión cancelado por el usuario.");
+                    dialog.dismiss();
+                })
                 .setIcon(android.R.drawable.ic_dialog_alert) // Opcional: añadir un ícono al diálogo
                 .show();
     }
