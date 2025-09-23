@@ -17,6 +17,7 @@
     <string name="title_settings">Ajustes</string>
     <string name="settings_button_send_feedback">Enviar Feedback</string>
     <string name="settings_button_share_app">Compartir App</string>
+    <!-- <string name="settings_button_ai_chat">Consultar con Asistente IA</string> ELIMINADO SEGÚN ÚLTIMOS CAMBIOS -->
     <string name="settings_button_logout">Cerrar Sesión</string>
     <string name="settings_feedback_email">eduvisoni@gmail.com</string>
     <string name="settings_feedback_subject">Feedback Presión 360</string>
@@ -26,6 +27,17 @@
     <string name="settings_logout_confirm_yes">Sí</string>
     <string name="settings_logout_confirm_no">No</string>
 
-    <!-- Strings relacionadas con UserProfileActivity eliminadas -->
+    <!-- Strings para Chat IA (antes ChatActivity, ahora ChatIAFragment) -->
+    <string name="title_fragment_chat_ia">Asistente IA</string> <!-- Ajustado para título de fragmento -->
+    <string name="chat_message_hint">Escribe tu consulta aquí...</string>
+    <string name="chat_send_button_text">Enviar</string>
+
+    <!-- Strings para HistoryFragment y sus Activities -->
+    <string name="history_button_chat_ia_text">Historial Chat IA</string> <!-- Nuevo -->
+    <string name="history_button_exams_text">Historial Exámenes</string> <!-- Nuevo -->
+    <string name="title_activity_chat_history">Historial de Chats IA</string> <!-- Nuevo -->
+    <string name="title_activity_exams_history">Historial de Exámenes</string> <!-- Nuevo -->
+    <string name="no_chat_history_available">No hay historial de chat disponible.</string> <!-- Nuevo -->
+    <string name="no_exams_history_available">No hay historial de exámenes disponible.</string> <!-- Nuevo -->
 
 </resources>

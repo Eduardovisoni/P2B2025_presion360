@@ -11,7 +11,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
-import android.util.Log; // Asegúrate de que esta importación esté presente
+import android.util.Log;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -19,8 +19,7 @@ import com.google.android.material.textfield.TextInputLayout;
 
 public class LoginActivity extends AppCompatActivity {
 
-    private static final String TAG = "LoginActivity"; // Usaremos este TAG para los logs
-
+    private static final String TAG = "LoginActivity";
     public static final String IS_LOGGED_IN_KEY = "IsUserLoggedIn";
 
     private EditText editTextEmailLogin, editTextPasswordLogin;
@@ -33,7 +32,6 @@ public class LoginActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
-
         dbHelper = new DatabaseHelper(this);
 
         textFieldEmailLogin = findViewById(R.id.textFieldEmailLogin);
@@ -43,76 +41,78 @@ public class LoginActivity extends AppCompatActivity {
         buttonLogin = findViewById(R.id.buttonLogin);
         textViewGoToRegister = findViewById(R.id.textViewGoToRegister);
 
-        buttonLogin.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                intentarAcceso();
-            }
-        });
-
-        textViewGoToRegister.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(LoginActivity.this, MainActivity.class);
-                startActivity(intent);
-            }
+        buttonLogin.setOnClickListener(v -> intentarAcceso());
+        textViewGoToRegister.setOnClickListener(v -> {
+            Intent intent = new Intent(LoginActivity.this, MainActivity.class);
+            startActivity(intent);
         });
     }
 
     private void intentarAcceso() {
         textFieldEmailLogin.setError(null);
         textFieldPasswordLogin.setError(null);
-
         String email = editTextEmailLogin.getText().toString().trim();
         String password = editTextPasswordLogin.getText().toString().trim();
 
-        if (TextUtils.isEmpty(email)) {
-            textFieldEmailLogin.setError("El correo electrónico es obligatorio.");
+        if (TextUtils.isEmpty(email) || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            textFieldEmailLogin.setError(TextUtils.isEmpty(email) ? "El correo es obligatorio." : "Correo inválido.");
             editTextEmailLogin.requestFocus();
             return;
         }
-
-        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            textFieldEmailLogin.setError("Ingrese un correo electrónico válido.");
-            editTextEmailLogin.requestFocus();
-            return;
-        }
-
         if (TextUtils.isEmpty(password)) {
             textFieldPasswordLogin.setError("La contraseña es obligatoria.");
             editTextPasswordLogin.requestFocus();
             return;
         }
 
-        Log.d(TAG, "Intentando acceso con email: " + email); // Log del intento
+        Log.d(TAG, "Intentando acceso con email: " + email);
         if (dbHelper.checkUserCredentials(email, password)) {
-            Log.d(TAG, "Credenciales válidas para: " + email); // Log de credenciales válidas
+            Log.d(TAG, "Credenciales válidas para: " + email);
 
-            SharedPreferences sharedPreferences = getSharedPreferences(AppPreferences.PREFS_NAME, Context.MODE_PRIVATE);
-            SharedPreferences.Editor editor = sharedPreferences.edit();
+            SharedPreferences loginStatusPrefs = getSharedPreferences("UserLoginStatus", Context.MODE_PRIVATE);
+            SharedPreferences.Editor editor = loginStatusPrefs.edit();
             editor.putBoolean(IS_LOGGED_IN_KEY, true);
+            editor.apply(); 
+            Log.d(TAG, "IS_LOGGED_IN_KEY guardado como true.");
 
-            Log.d(TAG, "Guardando en SharedPreferences: PREFS_NAME=" + AppPreferences.PREFS_NAME + ", KEY_USER_EMAIL=" + AppPreferences.KEY_USER_EMAIL + ", Valor Email=" + email);
-            editor.putString(AppPreferences.KEY_USER_EMAIL, email);
-            editor.apply();
+            SessionManager.getInstance(getApplicationContext()).saveCurrentUserEmail(email);
+            Log.d(TAG, "Email guardado usando SessionManager: " + email);
 
-            // Verificar si se guardó correctamente (opcional pero útil para depurar)
-            String savedEmail = sharedPreferences.getString(AppPreferences.KEY_USER_EMAIL, null);
-            if (savedEmail != null && savedEmail.equals(email)) {
-                Log.d(TAG, "Email guardado y verificado en SharedPreferences: " + savedEmail);
-            } else {
-                Log.e(TAG, "Error: Email NO guardado o NO coincide en SharedPreferences. Guardado: " + savedEmail + ", Esperado: " + email);
-            }
+            String savedEmailCheck1 = SessionManager.getInstance(getApplicationContext()).getCurrentUserEmail();
+            Log.d(TAG, "VERIFICACIÓN 1: Email leído desde SessionManager (misma instancia posible): '" + savedEmailCheck1 + "'");
 
-            Toast.makeText(this, "Acceso concedido. ¡Bienvenido/a de nuevo!", Toast.LENGTH_LONG).show();
+            // --- INICIO DE PRUEBA DE DIAGNÓSTICO ADICIONAL (AHORA COMENTADO) ---
+            Log.d(TAG, "--- Iniciando prueba de diagnóstico de SharedPreferences y SessionManager (BLOQUE COMENTADO)---");
+            SharedPreferences directPrefsTest = getApplicationContext().getSharedPreferences("Presion360UserSession", Context.MODE_PRIVATE);
+            String directEmailReadTest = directPrefsTest.getString("userEmail", "FALLBACK_DIRECT_READ_LOGIN");
+            // Log.d(TAG, "DIAGNÓSTICO: Email leído DIRECTAMENTE de SharedPreferences ANTES de resetear SessionManager.instance: '" + directEmailReadTest + "'");
+
+            // Forzar la recreación de la instancia de SessionManager
+            // ESTO ES SOLO PARA PROPÓSITOS DE DIAGNÓSTICO, NO HACER EN PRODUCCIÓN HABITUALMENTE
+            // com.example.presion360.SessionManager.instance = null; // LÍNEA PROBLEMÁTICA COMENTADA
+            // Log.d(TAG, "DIAGNÓSTICO: SessionManager.instance reseteado a null (LÍNEA COMENTADA).");
+
+            // SessionManager newSessionManagerInstance = SessionManager.getInstance(getApplicationContext());
+            // String savedEmailCheck2 = newSessionManagerInstance.getCurrentUserEmail();
+            // Log.d(TAG, "VERIFICACIÓN 2 (DIAGNÓSTICO): Email leído desde NUEVA instancia de SessionManager (BLOQUE COMENTADO): '" + savedEmailCheck2 + "'");
+            
+            // if (!email.equals(savedEmailCheck1) || !email.equals(savedEmailCheck2) || !email.equals(directEmailReadTest)) {
+            //    Log.e(TAG, "¡¡¡ALERTA DE DIAGNÓSTICO!!! El email no se está leyendo consistentemente DENTRO de LoginActivity después de guardarlo.");
+            //    Log.e(TAG, String.format("Original: %s, Check1 (SM): %s, CheckDirect: %s, Check2 (New SM): %s", email, savedEmailCheck1, directEmailReadTest, savedEmailCheck2));
+            // }
+            // Log.d(TAG, "--- Fin de prueba de diagnóstico --- Intentando navegar a MainNavigationActivity...");
+            // --- FIN DE PRUEBA DE DIAGNÓSTICO ADICIONAL ---
+
+            Toast.makeText(this, "Acceso concedido. ¡Bienvenido/a!", Toast.LENGTH_LONG).show();
             Intent intent = new Intent(LoginActivity.this, MainNavigationActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
             finish();
         } else {
-            Toast.makeText(this, "Correo electrónico o contraseña incorrectos. Por favor, verifique sus datos.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Correo o contraseña incorrectos.", Toast.LENGTH_LONG).show();
             editTextPasswordLogin.setText("");
             editTextPasswordLogin.requestFocus();
-            Log.w(TAG, "Intento de acceso fallido para el correo: " + email);
+            Log.w(TAG, "Intento de acceso fallido para: " + email);
         }
     }
 
