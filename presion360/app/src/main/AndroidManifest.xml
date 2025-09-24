@@ -76,6 +76,12 @@
             android:label="Detalle de Chat"
             android:parentActivityName=".ChatHistoryActivity" />
 
+        <activity
+            android:name=".AboutAppActivity"
+            android:exported="false"
+            android:label="@string/title_activity_about_app"
+            android:parentActivityName=".MainNavigationActivity" />
+
     </application>
 
 </manifest>

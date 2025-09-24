@@ -21,8 +21,6 @@ import com.google.android.material.textfield.TextInputLayout;
 public class LoginActivity extends AppCompatActivity {
 
     private static final String TAG = "LoginActivity";
-    // Ya no se usa IS_LOGGED_IN_KEY directamente aquí, se usarán las de RegisterActivity
-    // public static final String IS_LOGGED_IN_KEY = "IsUserLoggedIn"; 
 
     private EditText editTextEmailLogin, editTextPasswordLogin;
     private TextInputLayout textFieldEmailLogin, textFieldPasswordLogin;
@@ -47,7 +45,7 @@ public class LoginActivity extends AppCompatActivity {
 
         buttonLogin.setOnClickListener(v -> intentarAcceso());
         textViewGoToRegister.setOnClickListener(v -> {
-            Intent intent = new Intent(LoginActivity.this, MainActivity.class);
+            Intent intent = new Intent(LoginActivity.this, MainActivity.class); // Quizás debería ser RegisterActivity?
             startActivity(intent);
         });
     }
@@ -58,14 +56,28 @@ public class LoginActivity extends AppCompatActivity {
         String email = editTextEmailLogin.getText().toString().trim();
         String password = editTextPasswordLogin.getText().toString().trim();
 
-        if (TextUtils.isEmpty(email) || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            textFieldEmailLogin.setError(TextUtils.isEmpty(email) ? "El correo es obligatorio." : "Correo inválido.");
+        if (TextUtils.isEmpty(email)) {
+            textFieldEmailLogin.setError(getString(R.string.login_error_email_required));
+            editTextEmailLogin.requestFocus();
+            return;
+        }
+        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            textFieldEmailLogin.setError(getString(R.string.login_error_invalid_email));
             editTextEmailLogin.requestFocus();
             return;
         }
         if (TextUtils.isEmpty(password)) {
-            textFieldPasswordLogin.setError("La contraseña es obligatoria.");
+            textFieldPasswordLogin.setError(getString(R.string.login_error_password_required));
             editTextPasswordLogin.requestFocus();
+            return;
+        }
+
+        // Nueva validación: Verificar si el usuario existe
+        if (!dbHelper.checkUserExists(email)) {
+            Toast.makeText(this, R.string.login_error_user_not_registered, Toast.LENGTH_LONG).show();
+            textFieldEmailLogin.setError(getString(R.string.login_error_user_not_registered));
+            editTextEmailLogin.requestFocus();
+            Log.w(TAG, "Intento de acceso para usuario no registrado: " + email);
             return;
         }
 
@@ -73,11 +85,9 @@ public class LoginActivity extends AppCompatActivity {
         if (dbHelper.checkUserCredentials(email, password)) {
             Log.d(TAG, "Credenciales válidas para: " + email);
 
-            // Guardar el email en SessionManager (como ya se hacía)
             SessionManager.getInstance(getApplicationContext()).saveCurrentUserEmail(email);
             Log.d(TAG, "Email guardado usando SessionManager: " + email);
 
-            // Usar SharedPreferences consistentes con RegisterActivity
             SharedPreferences sharedPreferences = getSharedPreferences(RegisterActivity.SESSION_PREFS_NAME, Context.MODE_PRIVATE);
             SharedPreferences.Editor editor = sharedPreferences.edit();
             editor.putBoolean(RegisterActivity.KEY_IS_LOGGED_IN, true);
@@ -92,13 +102,13 @@ public class LoginActivity extends AppCompatActivity {
             editor.apply(); 
             Log.d(TAG, RegisterActivity.KEY_IS_LOGGED_IN + " guardado como true en " + RegisterActivity.SESSION_PREFS_NAME);
 
-            Toast.makeText(this, "Acceso concedido. ¡Bienvenido/a!", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, R.string.login_success_message, Toast.LENGTH_LONG).show();
             Intent intent = new Intent(LoginActivity.this, MainNavigationActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
             finish();
         } else {
-            Toast.makeText(this, "Correo o contraseña incorrectos.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, R.string.login_error_incorrect_credentials, Toast.LENGTH_LONG).show();
             editTextPasswordLogin.setText("");
             editTextPasswordLogin.requestFocus();
             Log.w(TAG, "Intento de acceso fallido para: " + email);

@@ -43,10 +43,15 @@ public class SettingsFragment extends Fragment {
         Button buttonSendFeedback = view.findViewById(R.id.buttonSendFeedback);
         Button buttonShareApp = view.findViewById(R.id.buttonShareApp);
         Button buttonLogout = view.findViewById(R.id.buttonLogout);
+        Button buttonAboutApp = view.findViewById(R.id.buttonAboutApp); // NUEVO
 
         buttonSendFeedback.setOnClickListener(v -> sendFeedbackEmail());
         buttonShareApp.setOnClickListener(v -> shareApp());
         buttonLogout.setOnClickListener(v -> showLogoutConfirmationDialog());
+        buttonAboutApp.setOnClickListener(v -> { // NUEVO
+            Intent intent = new Intent(getActivity(), AboutAppActivity.class);
+            startActivity(intent);
+        });
     }
 
     private void sendFeedbackEmail() {
