@@ -116,7 +116,7 @@
 
     <Button
         android:id="@+id/buttonGuardar"
-        style="@style/Widget.MaterialComponents.Button"
+        style="?attr/materialButtonOutlinedStyle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Guardar Datos" />

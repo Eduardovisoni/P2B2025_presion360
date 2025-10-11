@@ -14,7 +14,7 @@
     <string name="exam_button_respiratory_rate">Ritmo Respiratorio</string>
 
     <!-- Strings para SettingsFragment -->
-    <string name="title_settings">Ajustes</string>
+    <string name="title_settings">Ajustes presion360</string>
     <string name="settings_button_send_feedback">Enviar Feedback</string>
     <string name="settings_button_share_app">Compartir App</string>
     <string name="settings_button_about_app">Sobre la App y Desarrollador</string>
@@ -32,6 +32,7 @@
     <string name="title_fragment_chat_ia">Asistente IA</string> <!-- Ajustado para título de fragmento -->
     <string name="chat_message_hint">Escribe tu consulta aquí...</string>
     <string name="chat_send_button_text">Enviar</string>
+    <string name="textotitulo">QWERTY \nTu asistente de Presión arterial. Haz tu consulta!</string>
 
     <!-- Strings para HistoryFragment y sus Activities -->
     <string name="history_button_chat_ia_text">Historial Chat IA</string>
@@ -61,22 +62,15 @@
     <!-- Strings para AboutAppActivity -->
     <string name="about_app_powered_by_title">Impulsado por:</string>
     <string name="about_app_openai_logo_description">Logo OpenAI</string>
-    <string name="about_app_openai_text">OpenAI</string>
+    <string name="about_app_openai_text">Gemini</string>
     <string name="about_app_android_studio_logo_description">Logo Android Studio</string>
     <string name="about_app_android_studio_text">Android Studio</string>
     <string name="about_app_prompt_logo_description">Logo Prompt</string>
-    <string name="about_app_prompt_text">+500 prompts</string>
-    <string name="about_app_developer_name">Eduardo Visoni 
-
-Full Stack Developer Creador de la app Presion360 (Android) Desarrollador Back End y Front End 
-Contacto: eduvisoni@gmail.com
+    <string name="about_app_prompt_text">+100 prompts</string>
+    <string name="about_app_developer_name">Eduardo Visoni \nCreador de la app Presion360 (Android) Desarrollador Back End y Front End \n\nContacto: eduvisoni@gmail.com
 
 
 </string>
-    <string name="about_app_additional_info">En esta app, se pueden hacer muchas mejoras, se pueden implementar tales como: 
-- Inicio de sesion con google con Firebase 
-- Guardar los datos en DB en la nube y no en local 
-- Muchas mas validaciones de datos y proteccion antihacking (inyeccion SQL) 
-- Analisis de datos fotograficos por Google Cloud Vision API</string>
+    <string name="about_app_additional_info">En esta app, se pueden hacer muchas mejoras que se pueden implementar, tales como: \n\n- Inicio de sesion con Google (Firebase) \n- Guardar los datos en DB en la nube (no en local) \n- Diversas validaciones de datos y proteccion \n- Analisis de datos fotograficos por Google Cloud Vision API</string>
 
 </resources>

@@ -38,17 +38,8 @@ dependencies {
     implementation(libs.material)
     implementation(libs.activity)
     implementation(libs.constraintlayout)
+    implementation("androidx.cardview:cardview:1.0.0")
 
-    // QUITAR: Google Sign In (era para Firebase Auth)
-    // implementation("com.google.android.gms:play-services-auth:21.4.0")
-
-    // QUITAR: Firebase
-    // implementation(platform(libs.firebase.bom))
-    // implementation(libs.firebase.auth)
-    // implementation(libs.firebase.analytics)
-    // implementation(libs.firebase.firestore)
-
-    // Sqlite - ¡ESTA SE QUEDA! Es nuestra base de datos local.
     implementation("androidx.sqlite:sqlite:2.4.0")
 
     testImplementation(libs.junit)

@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingTop="50dp"
+    android:paddingTop="8dp"
     android:paddingStart="8dp"
     android:paddingEnd="8dp"
     android:paddingBottom="8dp"
@@ -16,7 +16,7 @@
         android:background="@drawable/chat_bubble_user"
         android:textColor="@android:color/white"
         android:padding="12dp"
-        android:elevation="2dp"
+        android:elevation="6dp"
         android:text="Este es un mensaje del usuario."/>
 
     <TextView
